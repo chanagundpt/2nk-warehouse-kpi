@@ -1,0 +1,52 @@
+name: Deploy to Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps-script/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check setup
+        id: chk
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID || '1e77XnYPBd6JvIZ-GdSd1y0rZNfnnA3pvijYCU-NxKJr4FHTiX0NyDVNx' }}
+        run: |
+          if [ -z "$CLASPRC" ] || [ -z "$SCRIPT_ID" ]; then
+            echo "::warning::Not deployed: add the CLASPRC_JSON secret (see README, step 3)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.chk.outputs.ok == 'true'
+        with:
+          node-version: 20
+
+      - name: Push code and update the web app
+        if: steps.chk.outputs.ok == 'true'
+        env:
+          CLASPRC: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID || '1e77XnYPBd6JvIZ-GdSd1y0rZNfnnA3pvijYCU-NxKJr4FHTiX0NyDVNx' }}
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID || 'AKfycbxyQpCJ88SrXbvHYMhMnP_Hl0-lDjGM13Gil3oQEiMUPNaPoBPoFqpTY5cRd8WX21_F9Q' }}
+        run: |
+          printf '%s' "$CLASPRC" > ~/.clasprc.json
+          printf '{"scriptId":"%s","rootDir":"apps-script"}' "$SCRIPT_ID" > .clasp.json
+          npx --yes @google/clasp@2.4.2 push --force
+          if [ -n "$DEPLOYMENT_ID" ]; then
+            npx --yes @google/clasp@2.4.2 deploy --deploymentId "$DEPLOYMENT_ID" --description "${GITHUB_SHA::7}"
+          else
+            npx --yes @google/clasp@2.4.2 deploy --description "first ${GITHUB_SHA::7}"
+            echo "::notice::A new web app deployment was created. Copy its ID (the AKfycb... value above) into the DEPLOYMENT_ID secret so the web address stays the same."
+          fi
