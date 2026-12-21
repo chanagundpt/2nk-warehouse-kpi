@@ -143,6 +143,9 @@ function check(label, ok, extra) { if (!ok) fails++; log((ok ? 'PASS ' : 'FAIL '
   check('hand-over box shows link + password', (await A.p.innerText('#am-give')).includes(vwPw));
   check('duplicate username refused', api({ action: 'addUser', token: await tokenOf(A.p), username: 'staff1', role: 'viewer', password: 'abcdefgh' }).error === 'exists');
   await A.p.screenshot({ path: OUT + '/3-users.png' });
+  await A.p.click('.am-x'); await A.p.click('#app [data-users]'); await A.p.waitForTimeout(300);
+  check('sidebar “ผู้ใช้งาน” opens user management', (await A.p.innerText('#am-list')).includes('view1'));
+  await A.p.screenshot({ path: OUT + '/3c-sidebar-users.png' });
   const M = await open(390, 820);
   await login(M.p, 'owner', 'owner-pass-1');
   await M.p.screenshot({ path: OUT + '/3a-mobile-app.png' });
@@ -161,6 +164,7 @@ function check(label, ok, extra) { if (!ok) fails++; log((ok ? 'PASS ' : 'FAIL '
   check('wrong password refused', (await V.p.innerText('#g-err')).includes('ไม่ถูกต้อง'));
   await login(V.p, 'view1', vwPw);
   await V.p.click('td[data-ed="raw:prep.v.4"]'); await V.p.waitForTimeout(100);
+  check('viewer has no “ผู้ใช้งาน” in sidebar', !(await V.p.$('#app [data-users]')));
   check('viewer sees read-only popover', (await V.p.innerText('.edpop')).includes('ดูอย่างเดียว'));
   const vTok = await tokenOf(V.p);
   check('viewer save refused by server', api({ action: 'saveData', token: vTok, json: DATA_JSON, baseVersion: 1 }).error === 'not_writer');

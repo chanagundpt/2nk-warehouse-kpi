@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>2NK Warehouse Job Descriptions+KPI</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#553524">
+<meta name="apple-mobile-web-app-title" content="2NK KPI">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Anuphan:wght@400;500;600&display=swap">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <style id="css">
@@ -644,6 +650,8 @@ body.is-editing .notice{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .g-card{position:relative;width:min(420px,100%);background:var(--glass-strong);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
   border:1px solid var(--hair);border-radius:22px;box-shadow:var(--shadow-lift);padding:30px 28px 24px}
 .g-brand{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;color:var(--muted)}
+.g-logo{width:40px;height:40px;border-radius:11px;box-shadow:0 8px 18px -10px rgba(60,30,10,.6);flex:none}
+.g-name{font-weight:600;color:var(--ink)}
 .g-mark{display:inline-grid;place-items:center;height:30px;padding:0 9px;border-radius:9px;background:var(--side-bg);color:#FFF4EA;font-weight:600;letter-spacing:.06em}
 body[data-skin="dark"] .g-mark{background:var(--accent);color:var(--accent-ink)}
 .g-card h1{font-family:var(--f-display);font-size:28px;font-weight:600;margin:18px 0 4px;line-height:1.25}
@@ -873,7 +881,8 @@ textarea.g-in{min-height:90px;font-family:var(--f-mono);font-size:12px;resize:ve
     }
     var tabs='<span class="navh">JOB DESCRIPTION</span>'+grp('jd','overview','ภาพรวม','')+
       '<span class="navh">KPI</span>'+grp('kpi','kpi','คะแนน KPI','kpi-')+
-      [['kpi-data','ข้อมูลดิบรายเดือน'],['kpi-guide','วิธีใช้งานและสูตร']].map(function(t){return '<button class="tab" data-go="'+t[0]+'" aria-current="'+(v===t[0])+'">'+t[1]+'</button>';}).join('');
+      [['kpi-data','ข้อมูลดิบรายเดือน'],['kpi-guide','วิธีใช้งานและสูตร']].map(function(t){return '<button class="tab" data-go="'+t[0]+'" aria-current="'+(v===t[0])+'">'+t[1]+'</button>';}).join('')+
+      (window.__KPI_ROLE==='admin'?'<span class="navh">ผู้ดูแลระบบ</span><button class="tab" data-users>ผู้ใช้งาน</button>':'');
     var acts = editing
       ? ''
       : (readOnly?'<span class="brand">ดูอย่างเดียว</span>':'');
@@ -1549,7 +1558,7 @@ textarea.g-in{min-height:90px;font-family:var(--f-mono);font-size:12px;resize:ve
     gate.hidden = false;
     gate.classList.toggle('over', !!started);
     var h = '';
-    var brand = '<div class="g-brand"><span class="g-mark">2NK</span><span>WAREHOUSE · JD + KPI</span></div>';
+    var brand = '<div class="g-brand"><img class="g-logo" src="icon.svg" alt="" width="40" height="40"><span><b class="g-name">2NK</b> WAREHOUSE · JD + KPI</span></div>';
     if (name === 'loading') {
       h = brand + '<h1>' + esc(opts.title || 'กำลังโหลด') + '</h1><div class="g-spin">' + esc(opts.text || 'กำลังตรวจสอบการเข้าสู่ระบบ…') + '</div>';
     } else if (name === 'login') {
@@ -1737,6 +1746,7 @@ textarea.g-in{min-height:90px;font-family:var(--f-mono);font-size:12px;resize:ve
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.acct');
     if (b) { e.stopPropagation(); toggleMenu(b); return; }
+    if (e.target.closest('[data-users]') && me && me.role === 'admin') { e.stopPropagation(); closeMenu(); openUsers(); return; }
     if (!menu.hidden && !e.target.closest('#acct-menu')) closeMenu();
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); closeModal(); } });
